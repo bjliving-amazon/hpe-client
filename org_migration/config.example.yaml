@@ -1,0 +1,49 @@
+# AWS Organization Account Migration Configuration
+# Copy this file to config.yaml and fill in your values
+
+# Source organization (where accounts currently live)
+source_org:
+  management_account_id: "111111111111"
+  # AWS CLI profile or role ARN for the source management account
+  profile: "source-org-mgmt"
+
+# Destination organization (where accounts are moving to)
+destination_org:
+  management_account_id: "222222222222"
+  # AWS CLI profile or role ARN for the destination management account
+  profile: "dest-org-mgmt"
+  # Target OU to place accounts after transfer (optional, defaults to root)
+  target_ou_id: "ou-xxxx-yyyyyyyy"
+
+# How to authenticate to member accounts for accepting invitations
+# Options:
+#   assume_role: Assume a cross-account role in each member account
+#   profile_pattern: Use AWS CLI profiles named with a pattern
+member_auth:
+  method: "assume_role"
+  # Role name that exists in each member account (for assume_role method)
+  role_name: "OrganizationAccountAccessRole"
+  # Which account to assume FROM (source management account by default)
+  assume_from_profile: "source-org-mgmt"
+  # For profile_pattern method, use {account_id} as placeholder
+  # profile_pattern: "member-{account_id}"
+
+# Accounts to migrate
+accounts:
+  - id: "333333333333"
+    name: "Production Workload"
+  - id: "444444444444"
+    name: "Development"
+  - id: "555555555555"
+    name: "Shared Services"
+
+# Transfer options
+options:
+  # Seconds to wait between API calls (rate limiting)
+  api_delay: 2
+  # Maximum parallel operations (for invite/accept phases)
+  max_parallel: 5
+  # Timeout in seconds for each handshake acceptance
+  accept_timeout: 300
+  # Whether to automatically move accounts to target OU after transfer
+  move_to_ou: true
